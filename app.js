@@ -125,7 +125,7 @@ onAuthStateChanged(auth, (user) => {
       banner.className = "banner hidden";
     }
     if (typeof renderShop === "function") renderShop();
-    renderCart();
+    if (typeof renderCart === "function") renderCart();
   });
 
   onSnapshot(query(collection(db, "orders"), where("userId", "==", user.uid)), (snap) => {
