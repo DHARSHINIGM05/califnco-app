@@ -5,14 +5,15 @@ const { initializeApp } = await import(`${cdn}/firebase-app.js`);
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(`${cdn}/firebase-auth.js`);
 const { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, query, where } = await import(`${cdn}/firebase-firestore.js`);
 
-const firebaseConfig = {
-  apiKey: "AIzaSyRk83zWPKLYYnqJ3PrlLE_yedGcwiMTBFo",
-  authDomain: ["califnco-water-app-a526b", "firebaseapp", "com"].join("."),
-  projectId: "califnco-water-app-a526b",
-  storageBucket: ["califnco-water-app-a526b", "firebasestorage", "app"].join("."),
-  messagingSenderId: "186483809229",
-  appId: "1:186483809229:web:2b975209f9225603940284"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyRk83zWPKLYYnqJ3PrlLE_yedGcwiMTBFo",
+      authDomain: ["califnco-water-app-a526b", "firebaseapp", "com"].join("."),
+      projectId: "califnco-water-app-a526b",
+      storageBucket: ["califnco-water-app-a526b", "firebasestorage", "app"].join("."),
+      messagingSenderId: "186483809229",
+      appId: "1:186483809229:web:2b975209f9225603940284"
+    };
+
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
