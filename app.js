@@ -5,7 +5,7 @@ const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sig
 const { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, query, where } = await import(`${cdn}/firebase-firestore.js`);
 
 const firebaseConfig = {
-  apiKey: "AIzaSyRk83zWPKLYYnqJ3PrlLE_yedGcwiMTBFo",
+  apiKey: "AIzaSyAk83zWPKLYYnqJ3PrLlE_yedGcwiMTBFo",
   authDomain: ["califnco-water-app-a526b", "firebaseapp", "com"].join("."),
   projectId: "califnco-water-app-a526b",
   storageBucket: ["califnco-water-app-a526b", "firebasestorage", "app"].join("."),
