@@ -17,7 +17,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const EMAILJS_SERVICE_ID = "service_jkn74kl";
-const EMAILJS_TEMPLATE_ID = "template_5iieh6l";
+const EMAILJS_TEMPLATE_ID = "template_5lieh6l";
 const EMAILJS_PUBLIC_KEY = "Ykb96YHWkDSAebtYd";
 
 if ("Notification" in window && Notification.permission === "default") {
