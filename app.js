@@ -16,6 +16,34 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const EMAILJS_SERVICE_ID = "service_jkn74kl";
+const EMAILJS_TEMPLATE_ID = "template_5iieh6l";
+const EMAILJS_PUBLIC_KEY = "Ykb96YHWkDSAebtYd";
+
+if ("Notification" in window && Notification.permission === "default") {
+  Notification.requestPermission();
+}
+function triggerPushAlert(title, body) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification(title, { body });
+  }
+}
+async function sendOrderEmail(params) {
+  if (EMAILJS_PUBLIC_KEY.startsWith("PASTE_")) return;
+  const eHost = ["api", "emailjs", "com"].join(".");
+  const eUrl = ["https:/", eHost, "api", "v1.0", "email", "send"].join("/");
+  await fetch(eUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: EMAILJS_SERVICE_ID,
+      template_id: EMAILJS_TEMPLATE_ID,
+      user_id: EMAILJS_PUBLIC_KEY,
+      template_params: params
+    })
+  });
+}
+
 
 let authMode = "login";
 let currentUser = null;
@@ -311,6 +339,16 @@ document.getElementById("payNowBtn").onclick = async () => {
     status: "Pending",
     createdAt: new Date().toISOString()
   });
+  triggerPushAlert("Order Confirmed!", `${orderId} • ₹${totalAmount.toLocaleString("en-IN")} paid via Razorpay`);
+sendOrderEmail({
+  to_email: currentUser.email,
+  buyer_name: userProfile.name || currentUser.email,
+  order_id: orderId,
+  items: itemsSummary,
+  total: totalAmount,
+  address: document.getElementById("deliveryAddress").value
+}).catch(() => {});
+
 
   cart = [];
   document.getElementById("cartCount").textContent = "0";
