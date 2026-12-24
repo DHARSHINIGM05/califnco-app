@@ -1,19 +1,17 @@
-
 const host = ["www", "gstatic", "com"].join(".");
 const cdn = ["https:/", host, "firebasejs", "10.12.2"].join("/");
 const { initializeApp } = await import(`${cdn}/firebase-app.js`);
 const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(`${cdn}/firebase-auth.js`);
 const { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, query, where } = await import(`${cdn}/firebase-firestore.js`);
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAk83zWPKLYYnqJ3PrLlE_yedGcwiMTBFo",
-      authDomain: ["califnco-water-app-a526b", "firebaseapp", "com"].join("."),
-      projectId: "califnco-water-app-a526b",
-      storageBucket: ["califnco-water-app-a526b", "firebasestorage", "app"].join("."),
-      messagingSenderId: "186483809229",
-      appId: "1:186483809229:web:2b975209f9225603940284"
-    };
-
+const firebaseConfig = {
+  apiKey: "AIzaSyRk83zWPKLYYnqJ3PrlLE_yedGcwiMTBFo",
+  authDomain: ["califnco-water-app-a526b", "firebaseapp", "com"].join("."),
+  projectId: "califnco-water-app-a526b",
+  storageBucket: ["califnco-water-app-a526b", "firebasestorage", "app"].join("."),
+  messagingSenderId: "186483809229",
+  appId: "1:186483809229:web:2b975209f9225603940284"
+};
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -26,13 +24,11 @@ let allProducts = [];
 let selectedCat = "All";
 let cart = [];
 
-// Dark Mode Toggle
 document.getElementById("themeBtn").onclick = () => {
   document.body.classList.toggle("dark");
   document.getElementById("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️ Light" : "🌙 Dark";
 };
 
-// Auth Mode Switch
 document.getElementById("modeLoginBtn").onclick = () => setAuthMode("login");
 document.getElementById("modeSignupBtn").onclick = () => setAuthMode("signup");
 
@@ -44,7 +40,6 @@ function setAuthMode(mode) {
   document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Sign In" : "Create Account";
 }
 
-// Sign In / Sign Up (Password is handled securely by Firebase Auth and NEVER stored in Firestore)
 document.getElementById("authSubmitBtn").onclick = async () => {
   const email = document.getElementById("authEmail").value.trim();
   const pass = document.getElementById("authPass").value.trim();
@@ -148,8 +143,6 @@ onAuthStateChanged(auth, (user) => {
 onSnapshot(collection(db, "products"), (snap) => {
   allProducts = snap.docs.map(d => d.data()).sort((a, b) => (a.id || "").localeCompare(b.id || ""));
   renderShop();
-});
-
 document.getElementById("shopSearch").oninput = renderShop;
 document.querySelectorAll("#catChips .chip").forEach(btn => {
   btn.onclick = () => {
@@ -252,12 +245,45 @@ function renderCart() {
   document.getElementById("rzpAmount").textContent = "₹" + total.toLocaleString("en-IN");
 }
 
+let map = null, marker = null;
+async function initMap(lat = 13.0213, lng = 80.2231) {
+  const box = document.getElementById("leafletMap");
+  if (!box) return;
+  if (!window.L) {
+    const lHost = ["unpkg", "com"].join(".");
+    const lBase = ["https:/", lHost, "leaflet@1.9.4", "dist"].join("/");
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `${lBase}/leaflet.css`;
+    document.head.appendChild(link);
+    await new Promise((res) => {
+      const s = document.createElement("script");
+      s.src = `${lBase}/leaflet.js`;
+      s.onload = res;
+      document.head.appendChild(s);
+    });
+  }
+  if (!map) {
+    map = window.L.map("leafletMap").setView([lat, lng], 14);
+    const tileHost = ["tile", "openstreetmap", "org"].join(".");
+    window.L.tileLayer(`https://{s}.${tileHost}/{z}/{x}/{y}.png`, { attribution: "© OpenStreetMap" }).addTo(map);
+    marker = window.L.marker([lat, lng]).addTo(map);
+    map.on("click", (e) => {
+      marker.setLatLng(e.latlng);
+      document.getElementById("deliveryAddress").value = `Pinned Location (${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}), Chennai`;
+    });
+  } else {
+    map.setView([lat, lng], 14);
+    marker.setLatLng([lat, lng]);
+  }
+  setTimeout(() => map.invalidateSize(), 200);
+}
+
 document.querySelectorAll("[data-loc]").forEach(btn => {
   btn.onclick = () => {
     const [lat, lng, addr] = btn.dataset.loc.split(",");
     document.getElementById("deliveryAddress").value = addr;
-    const base = ["https:/", "www.openstreetmap.org", "export", "embed.html"].join("/");
-    document.getElementById("osmFrame").src = `${base}?bbox=${Number(lng)-0.01}%2C${Number(lat)-0.01}%2C${Number(lng)+0.01}%2C${Number(lat)+0.01}&layer=mapnik&marker=${lat}%2C${lng}`;
+    initMap(Number(lat), Number(lng));
   };
 });
 
@@ -312,9 +338,12 @@ function switchView(view) {
   ["shop", "cart", "orders", "service"].forEach(v => document.getElementById("view-" + v).classList.add("hidden"));
   document.getElementById("view-" + view).classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.view === view));
-  if (view === "cart") renderCart();
+  if (view === "cart") { renderCart(); initMap(); }
 }
 
 document.querySelectorAll(".nav-item").forEach(btn => {
   btn.onclick = () => switchView(btn.dataset.view);
+});
+
+    
 });
