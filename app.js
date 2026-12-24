@@ -124,7 +124,7 @@ onAuthStateChanged(auth, (user) => {
     } else {
       banner.className = "banner hidden";
     }
-    renderShop();
+    if (typeof renderShop === "function") renderShop();
     renderCart();
   });
 
